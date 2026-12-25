@@ -1,0 +1,133 @@
+/* ====================================================================
+   AJUSTES PARA iPAD  ·  pensados para el iPad Air de 4ª generación
+   (10,9", 820 × 1180 pt en vertical y 1180 × 820 en apaisado)
+
+   Esta hoja va la última de la cabecera a propósito: solo redefine lo que
+   cambia respecto a la versión móvil y, al ir después, manda sobre ella sin
+   tocar ni una línea del original.
+
+   Casi todo va dentro de @media (min-width:700px). El motivo es Split View:
+   en iPadOS la ventana puede quedarse en 320-507 pt, y ahí lo que mejor
+   funciona es el diseño de móvil que ya trae la aplicación. Por debajo de esa
+   anchura, esta hoja se aparta y deja mandar al original.
+   ==================================================================== */
+
+/* --- Cosas de iPadOS que convienen a cualquier anchura --------------- */
+html{-webkit-text-size-adjust:100%;}          /* Safari no infla el texto solo */
+html,body{overscroll-behavior:none;}          /* sin rebote elástico al llegar al borde */
+*{-webkit-tap-highlight-color:transparent;}   /* sin destello gris al tocar */
+button,input,select,label,.rutom-row,.capa-row,.poi,.sim-v,.sim-z,.muni-b,.seg-b,.geo-fmt{
+  touch-action:manipulation;                  /* quita la espera del doble toque */
+}
+#app{height:100dvh;}                          /* la unidad que respeta las barras de Safari */
+/* el indicador de inicio no se come la gráfica ni el pie del itinerario */
+#perfil{padding-bottom:env(safe-area-inset-bottom);}
+
+@media (min-width:700px){
+  /* Hay pantalla de sobra: la gráfica respira y las fichas se leen de un vistazo */
+  :root{--perfil-h:224px;}
+
+  /* --- Objetivos táctiles: dedo, no ratón --------------------------- */
+  .btn-redondo{width:58px;height:58px;font-size:23px;}
+  #ctrl-nav,#ctrl-tl{gap:13px;}
+  /* El + / − de Leaflet también se toca con el dedo. Al crecer baja su borde
+     inferior, así que la columna de la izquierda arranca más abajo para no
+     montarse encima, y se le deja más alto útil para que no salga con scroll. */
+  .leaflet-control-zoom a{width:42px;height:42px;line-height:42px;font-size:22px;}
+  #ctrl-tl{left:12px;top:162px;max-height:calc(100dvh - var(--perfil-h) - 200px);}
+  #ctrl-nav{max-height:calc(100dvh - var(--perfil-h) - 40px);}
+  .acciones .btn{padding:13px 14px;font-size:14.5px;}
+  .buscar .btn{padding:12px 14px;font-size:14px;}
+  .form-coord input,.form-coord select{padding:11px;font-size:15px;}
+  #cerrar-panel{font-size:30px;}
+
+  /* --- Panel izquierdo ---------------------------------------------- */
+  #panel-control{width:400px;}
+  .seccion-tit{font-size:12px;padding:14px 18px 7px;}
+  .acciones{padding:14px 16px;}
+  .buscar{padding:6px 16px 14px;}
+  .capa-row{padding:9px 16px;}
+  .cr-name{font-size:14px;}
+  .cr-acts button{padding:8px 0;font-size:16px;}
+  #itin-info,#muni-out{font-size:12.5px;}
+
+  /* --- Panel derecho: el itinerario es lo que se mira en marcha ------ */
+  .hud-fila{min-height:62px;padding:11px 12px;}
+  .hud-ic{width:36px;height:36px;font-size:19px;}
+  .hud-tx .t1{font-size:12px;}
+  .hud-tx .t2{font-size:12.5px;}
+  .hud-val{font-size:25px;}
+  #hud-lista-tit,#rutom-tit{font-size:12px;padding:9px 14px 5px;}
+  #rutom-tit button{font-size:11.5px;padding:4px 8px;}
+  .rutom-row{padding:8px 11px;gap:10px;}
+  .rutom-ic{width:44px;height:44px;}
+  .rutom-ic img{max-width:38px;max-height:33px;}
+  .rutom-km{font-size:11px;}
+  .rutom-desc{font-size:13px;line-height:1.25;}
+  .rutom-rest{font-size:27px;}
+  .rutom-rest small{font-size:12px;}
+  .poi{padding:9px 11px;}
+  #hud-pie{font-size:12px;padding:9px 12px;}
+  /* Rótulo a todo lo ancho de la columna (crece con ella); a la derecha se
+     reserva el hueco del botón de cerrar */
+  #hud .marca{font-size:13.6cqw;line-height:1.1;letter-spacing:-.045em;padding:8px 40px 4px 10px;}
+
+  /* --- Gráfica de elevación ----------------------------------------- */
+  #perfil-cab{font-size:12.5px;padding:5px 12px;}
+  #perfil-cab>button{font-size:16px;}
+  #perfil-cab .pz button{width:26px;height:26px;font-size:14px;}
+
+  /* --- Ventanas flotantes ------------------------------------------- */
+  #simbar{width:min(580px,90%);padding:11px 13px;}
+  .sim-fila{gap:10px;}
+  #sim-play,#sim-cerrar,#sim-min{width:42px;height:42px;font-size:16px;}
+  #sim-pos{height:26px;}
+  #sim-km{font-size:15px;min-width:92px;}
+  .sim-ops{font-size:12.5px;}
+  .sim-v,.sim-z{padding:7px 12px;font-size:12.5px;}
+  #sim-asa{font-size:20px;padding:8px 4px;}
+  .rutcal-card{width:400px;}
+  .rutcal-mando button{width:52px;height:52px;font-size:27px;}
+  .rutcal-mando input{width:128px;font-size:24px;padding:10px 4px;}
+  .rutcal-rapidos .btn{padding:9px 14px;font-size:13px;}
+  .rutcal-nota{font-size:12.5px;}
+  .rutpdf-card{width:680px;}
+  .rp-row input[type=text],.rp-row input[type=number]{padding:8px;font-size:13px;}
+  #punto-bar{padding:11px 13px;}
+  #pb-iconos{max-height:200px;max-width:430px;}
+  #pb-iconos button{width:44px;height:44px;}
+
+  /* --- Barra de puntos y avisos ------------------------------------- */
+  #aviso{font-size:14px;padding:11px 18px;}
+  #escala-box{font-size:13px;padding:6px 12px;}
+}
+
+/* --- Vertical: 820 pt de ancho --------------------------------------
+   La columna del itinerario va algo más estrecha que antes (300→272 en vertical,
+   340→308 en apaisado): con las fichas de este tamaño sigue leyéndose entera de
+   un vistazo y el mapa gana esos puntos, que es lo que se mira al conducir. */
+@media (min-width:700px) and (orientation:portrait){
+  #hud{width:272px;}
+  #perfil{right:272px;}
+  #ctrl-nav{right:284px;}
+  #sv-win{right:284px;width:340px;}
+  #app.hud-oculto #ctrl-nav{right:12px;}
+}
+
+/* --- Apaisado: 1180 pt de ancho, que es como se lleva en el coche ---- */
+@media (min-width:700px) and (orientation:landscape){
+  #hud{width:308px;}
+  #perfil{right:308px;}
+  #ctrl-nav{right:320px;}
+  #sv-win{right:320px;width:400px;}
+  .rutom-desc{font-size:13.5px;}
+  #app.hud-oculto #ctrl-nav{right:12px;}
+  /* en apaisado la pantalla es baja: la gráfica no debe comerse el mapa y las
+     dos columnas de botones tienen que caber enteras sin scroll */
+  :root{--perfil-h:196px;}
+  /* lado del botón: el mayor con el que caben los 8 de la izquierda sin aplastarse */
+  .btn-redondo{--lado:clamp(40px,calc((100dvh - var(--perfil-h) - 236px) / 8),52px);
+    width:var(--lado);height:var(--lado);font-size:21px;}
+  #ctrl-nav,#ctrl-tl{gap:8px;}
+  #ctrl-tl{top:156px;max-height:calc(100dvh - var(--perfil-h) - 176px);}
+}

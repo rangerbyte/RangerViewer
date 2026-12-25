@@ -1,0 +1,1 @@
+(function(){var cab=document.getElementById('perfil-cab');if(cab)cab.addEventListener('click',function(e){if(e.target.closest('.pz')||e.target.id==='perfil-toggle')return;var t=document.getElementById('perfil-toggle');if(t)t.click();});})();

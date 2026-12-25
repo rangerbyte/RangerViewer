@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="RangerViewer" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-180.png" />
+<link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-167.png" />
+<link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-152.png" />
+<link rel="apple-touch-icon" sizes="120x120" href="icons/apple-touch-120.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<title>rangerviewer iPad · Agentes Medioambientales</title>
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+
+<link rel="stylesheet" href="css/fuentes.css">
+<link rel="stylesheet" href="css/vendor-leaflet.css">
+<script src="js/vendor/leaflet.js"></script>
+<script src="js/vendor/leaflet-rotate.js"></script>
+<link rel="stylesheet" href="css/vendor-routing-machine.css">
+<script src="js/vendor/leaflet-routing-machine.js"></script>
+<script src="js/vendor/leaflet-polylinedecorator.js"></script>
+<script src="js/vendor/jszip.js"></script>
+<script src="js/vendor/togeojson.js"></script>
+<link rel="stylesheet" href="css/app.css">
+
+<link rel="stylesheet" href="css/ipad.css">
+</head>
+<body>
+<div id="app">
+  <div id="mapa"></div>
+  <div id="ctrl-tl">
+    <button class="btn-redondo" id="btn-menu" title="Menú / capas">☰</button>
+    <button class="btn-redondo" id="btn-punto" title="Añadir punto con icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 21 L6.4 3"/><path d="M6.4 4 L18.6 7.6 L6.4 12.4 Z" fill="currentColor" stroke="none"/><path d="M6.4 4 L18.6 7.6 L6.4 12.4 Z"/></svg></button>
+    <button class="btn-redondo" id="btn-planif" title="Planificar ruta pulsando puntos en el mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="18" r="2.3"/><circle cx="18.5" cy="6" r="2.3"/><path d="M7.6 17 C13 15.5 8.5 9.5 13.5 8 L16.3 6.9"/></svg></button>
+    <button class="btn-redondo" id="btn-fs" title="Pantalla completa">⛶</button>
+    <button class="btn-redondo" id="btn-ir-inicio" title="Ir al inicio de la ruta">⏮</button>
+    <button class="btn-redondo" id="btn-ir-final" title="Ir al final de la ruta">⏭</button>
+    <button class="btn-redondo" id="btn-gps" title="GPS apagado: pulsa para encenderlo">📵</button>
+    <button class="btn-redondo" id="btn-start" title="Empezar a seguir la ruta">▶</button>
+  </div>
+
+  <aside id="panel-control">
+    <header><button id="cerrar-panel" title="Cerrar">×</button></header>
+    <div class="acciones">
+      <button class="btn btn-primario" id="btn-importar">📁 Importar KMZ / KML / GPX</button>
+      <button class="btn btn-sec" id="btn-importar-rutom" title="Rutómetro en Excel (.xlsx) o en PDF">📄 Importar rutómetro (PDF / Excel)</button>
+      <button class="btn btn-sec" id="btn-mapa-offline" title="Mapa base sin conexión: teselas en .mbtiles o vectorial Mapsforge (.osm.map / .map)">🗺️ Importar mapa offline (.mbtiles / .osm.map)</button>
+      <input type="file" id="file-input" accept=".kmz,.kml,.gpx,.xlsx,.pdf,.json,.rvi,.mbtiles,.sqlitedb,.sqlite,.db,.map" multiple style="display:none" />
+      <input type="file" id="file-mapa" accept=".mbtiles,.sqlitedb,.sqlite,.db,.map" multiple style="display:none" />
+      <input type="file" id="file-rutom" accept=".pdf,.xlsx" style="display:none" />
+      <button class="btn btn-sec" id="btn-ubicacion">🎯 Centrar en mi posición</button>
+      <button class="btn btn-sec" id="btn-guardar-zona">📥 Guardar esta zona sin conexión</button>
+      <button class="btn btn-sec" id="btn-vindranger">🚴 Abrir vindRanger</button>
+      <button class="btn btn-sec" id="btn-pk" title="Marcar los kilómetros sobre la traza: recorridos, los que faltan o ambos">🔢 Puntos kilométricos: ocultos</button>
+      <button class="btn btn-sec" id="btn-guardar-rutom" title="Guardar el rutómetro en este dispositivo y fijarlo para que no se modifique">🔒 Guardar y fijar el rutómetro</button>
+      <button class="btn btn-sec" id="btn-quitar-etapa">🧽 Quitar track y rutómetro</button>
+      <button class="btn btn-rojo" id="btn-vaciar">🧹 Vaciar mapa (borrar todo)</button>
+    </div>
+    <div class="seccion-tit">Itinerario</div>
+    <div class="buscar">
+      <div class="form-coord">
+        <input id="itin-nombre" type="text" autocomplete="off" placeholder="Nombre del itinerario (p. ej. Etapa 3)">
+      </div>
+      <button class="btn btn-sec" id="btn-itin-simular">🎬 Simular el itinerario</button>
+      <button class="btn btn-sec" id="btn-itin-exportar">⬆️ Exportar itinerario</button>
+      <button class="btn btn-sec" id="btn-itin-importar">⬇️ Importar itinerario</button>
+      <input type="file" id="file-itin" accept=".json,.rvi,application/json" style="display:none" />
+      <div id="itin-info"></div>
+    </div>
+    <div class="seccion-tit" id="hud-capas-tit" style="display:none">Capas importadas</div>
+    <div id="hud-capas"></div>
+    <div class="seccion-tit">Buscar punto por coordenadas</div>
+    <div class="buscar">
+      <div class="seg"><button class="seg-b activo" data-t="geo">Geográficas</button><button class="seg-b" data-t="utm">UTM</button></div>
+      <div id="form-geo" class="form-coord">
+        <div class="seg seg-mini"><button class="geo-fmt activo" data-f="dec">Decimal</button><button class="geo-fmt" data-f="dms">G° M′ S″</button></div>
+        <div id="geo-dec" class="form-coord">
+          <input id="g-lat" inputmode="decimal" placeholder="Latitud (p. ej. 40.9651)">
+          <input id="g-lon" inputmode="decimal" placeholder="Longitud (p. ej. -5.6638)">
+        </div>
+        <div id="geo-dms" class="form-coord" style="display:none">
+          <div class="dms-row"><span>Lat</span><input id="g-lat-d" inputmode="numeric" placeholder="40"><input id="g-lat-m" inputmode="numeric" placeholder="57"><input id="g-lat-s" inputmode="decimal" placeholder="54"><select id="g-lat-h"><option>N</option><option>S</option></select></div>
+          <div class="dms-row"><span>Lon</span><input id="g-lon-d" inputmode="numeric" placeholder="5"><input id="g-lon-m" inputmode="numeric" placeholder="39"><input id="g-lon-s" inputmode="decimal" placeholder="50"><select id="g-lon-h"><option>W</option><option>E</option></select></div>
+        </div>
+      </div>
+      <div id="form-utm" class="form-coord" style="display:none">
+        <div style="font-size:11px;color:#6a756f;font-weight:600">Huso · Hemisferio</div>
+        <div class="fila2"><select id="u-huso"><option>29</option><option selected>30</option><option>31</option></select><select id="u-hemi"><option>N</option><option>S</option></select></div>
+        <input id="u-x" inputmode="decimal" placeholder="X Este, m (p. ej. 276000)">
+        <input id="u-y" inputmode="decimal" placeholder="Y Norte, m (p. ej. 4537000)">
+      </div>
+      <button class="btn btn-primario" id="btn-buscar">🔎 Buscar y marcar</button>
+    </div>
+    <div class="seccion-tit">Buscar por término municipal</div>
+    <div class="buscar">
+      <div class="form-coord">
+        <input id="muni-q" type="search" autocomplete="off" placeholder="Municipio o pedanía (p. ej. Candelario)">
+      </div>
+      <button class="btn btn-primario" id="btn-muni">🏘️ Buscar municipio</button>
+      <div id="muni-out"></div>
+      <div id="muni-res"></div>
+      <button class="btn btn-sec" id="btn-muni-limpiar" style="display:none">🗑️ Quitar el municipio marcado</button>
+    </div>
+    <div class="seccion-tit">Mapa base</div><div id="lista-bases"></div>
+    <div style="flex:1"></div>
+  </aside>
+
+  <div id="hud" class="plegado">
+    <div class="marca"><span class="gris">Ranger</span><span class="verde">viewer</span><button id="hud-ocultar" title="Ocultar este panel">✕</button></div>
+    <div class="hud-fila" id="fila-proxima">
+      <div class="hud-ic" id="px-ic" style="background:var(--azul)">⬆</div>
+      <div class="hud-tx"><div class="t1">Próxima indicación</div><div class="t2" id="px-sub">sin ruta activa</div></div>
+      <div class="hud-val"><span id="px-num">—</span></div>
+    </div>
+    <div class="hud-fila" id="fila-destino">
+      <div class="hud-ic" style="background:#d32f2f">🏁</div>
+      <div class="hud-tx"><div class="t1">Hasta el destino</div><div class="t2" id="dest-sub">—</div></div>
+      <div class="hud-val"><span id="dest-num">—</span><small>km</small></div>
+    </div>
+    <div id="mini-wrap" style="display:none"><canvas id="mini-perfil"></canvas><div id="mini-tag">—</div></div>
+    <div id="rutom-tit" style="display:none"><span>Itinerario</span><button id="btn-rutom-cal" title="Calibrar el desfase entre el rutómetro y la traza">⚖️</button><button id="btn-rutom-fijar" title="Guardar el rutómetro y fijarlo">🔓 Fijar</button><button id="btn-rutom-del" title="Eliminar el rutómetro importado">🗑️ Quitar</button></div>
+    <div id="rutom-lista"></div>
+    <div id="hud-lista-tit">Elementos cercanos</div>
+    <div id="hud-lista"><div class="hud-vacio">Importa archivos KMZ o crea una ruta.</div></div>
+    <div id="hud-pie"><span id="pie-coords">Lat: — Lng: —</span><span id="estado-con" class="off">● sin conexión</span></div>
+  </div>
+  <button id="hud-mostrar" title="Mostrar el panel"><span>‹</span></button>
+
+  <div id="perfil">
+    <div id="perfil-cab"><span>Perfil</span><span class="stats" id="perfil-stats"></span><span class="pz"><button id="pz-out" title="Alejar">−</button><button id="pz-in" title="Acercar">+</button><button id="pz-reset" title="Ver todo">⟲</button><button id="pz-3d" title="Ver la ruta en 3D" style="width:auto;padding:0 6px;font-weight:700">3D</button></span><button id="perfil-toggle" title="Mostrar/ocultar">▾</button></div>
+    <div id="perfil-wrap">
+      <canvas id="perfil-cv"></canvas>
+      <div id="perfil-vacio">El perfil de elevación aparecerá al crear una ruta.</div>
+      <div id="perfil-tip"></div>
+    </div>
+  </div>
+
+  <div id="ctrl-nav">
+    <button class="btn-redondo" id="btn-ruta" title="Ocultar / ver ruta">🛣️</button>
+    <button class="btn-redondo peligro" id="btn-borrar" title="Modo borrar: pulsa elementos para eliminarlos">🗑️</button>
+    <button class="btn-redondo" id="btn-seguir-ruta" title="Seguir ruta: centra el mapa en la traza">🛤️</button>
+    <button class="btn-redondo" id="btn-viento" title="Mostrar / ocultar el viento">💨</button>
+    <button class="btn-redondo" id="btn-sv" title="Street View: pulsa un punto de la ruta">🧍</button>
+    <button class="btn-redondo" id="btn-brujula" title="Modo brújula (el mapa gira con tu rumbo)">🧭</button>
+    <button class="btn-redondo activo" id="btn-recentrar" title="Recentrar / seguir mi posición">◎</button>
+    <div id="escala-box">— km</div>
+  </div>
+  <div id="punto-bar" style="display:none">
+    <div class="pb-row" id="pb-iconos"></div>
+    <div class="pb-row"><span style="font-size:11px;color:#6a756f">Añadir a:</span><select id="pb-target"></select><button id="pb-cerrar">Hecho</button></div>
+    <div class="pb-row" id="pb-pk-row"><span style="font-size:11px;color:#6a756f">PK (km):</span><input id="pb-pk" type="number" step="0.1" min="0" inputmode="decimal" placeholder="p. ej. 5.3"><button id="pb-pk-add">🎯 En la ruta</button><span id="pb-pk-info" style="font-size:11px;font-weight:600">sin ruta activa</span></div>
+    <div class="pb-hint">Elige un icono y: pulsa en el mapa, o escribe el PK para colocarlo sobre la ruta activa</div>
+  </div>
+    <div id="plan-bar" style="display:none">
+    <div class="pb-cab"><span class="pb-arr"><span class="pb-asa">⠿</span><span class="pb-tit">Planificar ruta</span></span><button id="plan-x" title="Cerrar">✕</button></div>
+    <div class="pb-row plan-modos"><button data-m="coche">🚗 Coche</button><button data-m="pie">🚶 A pie</button><button data-m="bici">🚲 Bici</button><button data-m="recta">📏 Recta</button></div>
+    <div class="plan-info" id="plan-info">Pulsa en el mapa el punto de salida</div>
+    <div class="pb-row"><button id="plan-deshacer" title="Quitar el último punto">↶ Deshacer</button><button id="plan-borrar" title="Quitar todos los puntos">🗑</button></div>
+    <div class="pb-row"><button id="plan-ok" disabled>✓ Crear ruta</button></div>
+    <div class="pb-hint">Pulsa en el mapa para añadir puntos · arrástralos para moverlos · tócalos para quitarlos</div>
+  </div>
+  <div id="rutpdf" style="display:none"><div class="rutpdf-card">
+    <h3>📄 Rutómetro en PDF</h3>
+    <div class="rutpdf-sub" id="rutpdf-info">—</div>
+    <div class="rutpdf-ops">
+      <label>Punto km <select id="rutpdf-col"></select></label>
+      <label>Desfase <input id="rutpdf-off" type="number" step="0.1" value="0"> km</label>
+      <label><input type="checkbox" id="rutpdf-simb" checked> Símbolos</label>
+    </div>
+    <div id="rutpdf-tabla"></div>
+    <div class="resumen-btns">
+      <button id="rutpdf-ok" class="btn btn-primario">✅ Añadir al itinerario</button>
+      <button id="rutpdf-todo" class="btn btn-sec">Marcar / desmarcar todo</button>
+      <button id="rutpdf-cancel" class="btn btn-sec">Cancelar</button>
+    </div>
+  </div></div>
+  <div id="simbar" style="display:none">
+    <div class="sim-fila">
+      <span id="sim-asa" title="Arrastra para mover el simulador">⠿</span>
+      <button id="sim-play" title="Reproducir / pausar">▶</button>
+      <input id="sim-pos" type="range" min="0" max="1000" step="1" value="0" title="Llevar el recorrido a este punto">
+      <span id="sim-km">0,0 km</span>
+      <button id="sim-min" title="Minimizar el simulador">▁</button>
+      <button id="sim-cerrar" title="Salir del simulador">✕</button>
+    </div>
+    <div class="sim-fila sim-ops">
+      <span>Velocidad</span>
+      <button class="sim-v" data-v="40">40</button>
+      <button class="sim-v on" data-v="120">120</button>
+      <button class="sim-v" data-v="240">240</button>
+      <button class="sim-v" data-v="600">600</button>
+      <span>km/h</span>
+      <span id="sim-info"></span>
+    </div>
+    <div class="sim-fila sim-ops">
+      <span>Zoom</span>
+      <button class="sim-z on" data-z="0">Libre</button>
+      <button class="sim-z" data-z="12">12</button>
+      <button class="sim-z" data-z="14">14</button>
+      <button class="sim-z" data-z="16">16</button>
+      <button class="sim-z" data-z="18">18</button>
+      <button class="sim-z" data-z="20">20</button>
+    </div>
+  </div>
+  <div id="rutcal" style="display:none"><div class="rutpdf-card rutcal-card">
+    <h3>⚖️ Calibrar el rutómetro</h3>
+    <div class="rutpdf-sub" id="rutcal-info">—</div>
+    <div class="rutcal-mando">
+      <button id="rutcal-menos" title="Restar 0,1 km">−</button>
+      <input id="rutcal-off" type="number" step="0.1" inputmode="decimal" value="0">
+      <span>km</span>
+      <button id="rutcal-mas" title="Sumar 0,1 km">+</button>
+    </div>
+    <div class="rutcal-rapidos">
+      <button class="btn btn-sec" id="rutcal-finales" title="Cuadra el último punto del rutómetro con el final de la traza">🏁 Igualar finales</button>
+      <button class="btn btn-sec" id="rutcal-aqui" title="Cuadra el punto más cercano con donde estás ahora">🎯 Cuadrar aquí</button>
+      <button class="btn btn-sec" id="rutcal-cero">Sin desfase</button>
+    </div>
+    <div class="rutcal-nota" id="rutcal-aviso"></div>
+    <div class="rutcal-nota">Los puntos del mapa se mueven mientras lo ajustas. Los km del itinerario no cambian: siguen siendo los del rutómetro.</div>
+    <div class="resumen-btns">
+      <button id="rutcal-ok" class="btn btn-primario">✅ Aplicar</button>
+      <button id="rutcal-cancel" class="btn btn-sec">Cancelar</button>
+    </div>
+  </div></div>
+  <div id="sv-win" style="display:none">
+    <div id="sv-cab"><span id="sv-tit">Street View</span><button id="sv-mapa-btn" title="Ver el mapa de Google debajo">🗺️</button><button id="sv-abrir" title="Abrir en Google Maps">↗</button><button id="sv-cerrar" title="Cerrar">✕</button></div>
+    <iframe id="sv-frame" referrerpolicy="no-referrer-when-downgrade" allowfullscreen loading="lazy"></iframe>
+    <div id="sv-nav">
+      <button id="sv-atras" title="Retroceder por la ruta">◀</button>
+      <button id="sv-alante" title="Avanzar por la ruta">▶</button>
+      <select id="sv-paso" title="Distancia de cada salto">
+        <option value="25">25 m</option><option value="50" selected>50 m</option>
+        <option value="100">100 m</option><option value="250">250 m</option>
+        <option value="500">500 m</option><option value="1000">1 km</option>
+      </select>
+      <span id="sv-pk">—</span>
+    </div>
+    <iframe id="sv-mapa" referrerpolicy="no-referrer-when-downgrade" allowfullscreen loading="lazy"></iframe>
+  </div>
+  <div id="v3d">
+    <canvas id="v3d-cv"></canvas>
+    <div id="v3d-top"><span>Ruta en 3D</span><span class="sub" id="v3d-stats"></span><button id="v3d-cerrar" title="Cerrar">✕</button></div>
+    <div id="v3d-ley"><canvas id="v3d-ley-cv" width="54" height="150"></canvas></div>
+    <div id="v3d-bot">
+      <label>Estirar elevación <input type="range" id="v3d-stretch" min="1" max="12" step="0.5" value="4"></label>
+      <label><input type="checkbox" id="v3d-grid" checked> Rejilla (2,5 km)</label>
+      <span style="color:#6a756f">Arrastra para girar · rueda o pellizco para acercar</span>
+    </div>
+  </div>
+  <div id="rutask" style="display:none">
+    <div class="rq-tx">¿Añades el rutómetro de esta etapa?<b id="rq-ruta">—</b></div>
+    <div class="rq-bt">
+      <button class="btn btn-primario" id="rq-si">📄 Elegir PDF o Excel</button>
+      <button class="btn btn-sec" id="rq-no">Ahora no</button>
+    </div>
+  </div>
+  <div id="aviso"></div>
+</div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/app.js"></script>
+<script src="js/perfil-cabecera.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

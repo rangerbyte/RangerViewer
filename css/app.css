@@ -1,0 +1,492 @@
+  /* Paleta inspirada en VeloViewer: blanco + negro con rojo de marca */
+  :root{--verde:#e2001a;--verde-osc:#b30016;--verde-cla:#fdecec;--negro:#1a1a1a;--hud-bg:#fff;--hud-borde:#c9cfca;--txt:#1f2a24;--azul:#2f6dd0;--perfil-h:190px;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;font-family:'Montserrat',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);overflow:hidden;}
+  #app{position:relative;height:100vh;width:100vw;}
+  #mapa{position:absolute;inset:0;background:#e9e6df;}
+  #mapa.borrar{cursor:crosshair;}
+
+  /* el menú es ahora el primer botón de la columna izquierda, en verde para distinguirlo */
+  #btn-menu{color:var(--verde);}
+  #panel-control{position:absolute;top:0;left:0;height:100%;width:320px;max-width:86%;z-index:1400;background:#fff;box-shadow:3px 0 16px rgba(0,0,0,.22);transform:translateX(-105%);transition:.25s;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom);}
+  #panel-control>*{flex:0 0 auto;}
+  #panel-control::-webkit-scrollbar{width:7px;}
+  #panel-control::-webkit-scrollbar-thumb{background:#cfd6d1;border-radius:4px;}
+  #panel-control::-webkit-scrollbar-thumb:hover{background:#b6c0ba;}
+  #panel-control.abierto{transform:translateX(0);}
+  #panel-control header{position:sticky;top:0;z-index:3;background:#fff;color:var(--negro);padding:6px 16px;display:flex;align-items:center;justify-content:flex-end;border-bottom:3px solid var(--negro);}
+  #cerrar-panel{background:none;border:none;color:var(--negro);font-size:22px;cursor:pointer;line-height:1;}
+  .acciones{padding:12px 14px;border-bottom:1px solid var(--hud-borde);display:flex;flex-direction:column;gap:8px;}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:8px;padding:10px 12px;font-size:13px;font-weight:600;cursor:pointer;width:100%;}
+  .btn-primario{background:var(--verde);color:#fff;}.btn-primario:hover{background:var(--verde-osc);}
+  .btn-sec{background:#f4f5f6;color:var(--txt);border:1px solid var(--hud-borde);}.btn-sec:hover{background:#eceeed;}
+  .btn-rojo{background:#fbecea;color:#b0392b;border:1px solid #e7b8b1;}.btn-rojo:hover{background:#f7ddd9;}
+  .seccion-tit{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#6a756f;padding:12px 16px 6px;font-weight:700;}
+  .base-opt{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;font-size:13.5px;}
+  .base-opt:hover{background:var(--verde-cla);}.base-opt input{accent-color:var(--verde);}
+  #lista-capas{flex:1;overflow-y:auto;padding:0 10px 16px;}
+  .vacio{padding:16px;color:#8a948f;font-size:13px;line-height:1.5;text-align:center;}
+  .capa{border:1px solid var(--hud-borde);border-radius:10px;margin:8px 4px;overflow:hidden;}
+  .capa-cab{display:flex;align-items:center;gap:8px;padding:9px 10px;cursor:pointer;}.capa-cab:hover{background:var(--verde-cla);}
+  .capa-color{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(0,0,0,.2);}
+  .capa-nombre{flex:1;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .capa-acciones{display:flex;border-top:1px solid var(--hud-borde);background:#fafbfa;}
+  .capa-acciones button{flex:1;border:none;background:none;padding:8px 4px;font-size:11.5px;cursor:pointer;color:#3a463f;font-weight:600;}
+  .capa-acciones button:hover{background:var(--verde-cla);}.capa-acciones button+button{border-left:1px solid var(--hud-borde);}
+
+  #hud{position:absolute;top:0;right:0;height:100%;width:250px;z-index:1100;background:var(--hud-bg);border-left:1px solid var(--hud-borde);display:flex;flex-direction:column;box-shadow:-2px 0 10px rgba(0,0,0,.12);container-type:inline-size;}
+  /* Logo a lo ancho de la cabecera, al estilo del rutómetro de VeloViewer:
+     se escala con el ancho del panel para llenarlo sin desbordar. */
+  #hud .marca{position:relative;display:flex;align-items:baseline;justify-content:center;gap:0;padding:6px 6px 4px;
+    font-family:'Baloo 2','Montserrat',sans-serif;font-weight:800;
+    font-size:clamp(26px,10.5cqw,64px);line-height:1.25;letter-spacing:-2px;
+    border-bottom:4px solid var(--negro);white-space:nowrap;overflow-x:hidden;
+    flex:none;}   /* que el panel flex no lo comprima y corte los trazos bajos */
+  #hud .marca .verde{color:var(--verde);}#hud .marca .gris{color:var(--negro);}
+  .hud-fila{display:flex;align-items:center;gap:9px;padding:9px 10px;border-bottom:1px solid #e7eae8;min-height:50px;}
+  .hud-ic{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;background:var(--verde);font-weight:700;}
+  .hud-tx{flex:1;min-width:0;line-height:1.18;}
+  .hud-tx .t1{font-size:11px;color:#5a655f;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hud-tx .t2{font-size:11px;color:#9aa39d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hud-val{font-size:21px;font-weight:800;text-align:right;line-height:1;letter-spacing:-1px;white-space:nowrap;}
+  .hud-val small{font-size:11px;font-weight:600;color:#7b857f;margin-left:2px;}
+  #hud-lista-tit{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#6a756f;padding:8px 12px 4px;font-weight:700;}
+  #hud-lista{flex:1;overflow-y:auto;}
+  .poi{display:flex;align-items:center;gap:9px;padding:8px 10px;border-bottom:1px solid #eef1ef;cursor:pointer;}
+  .poi:hover{background:var(--verde-cla);}
+  .poi-ic{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-weight:700;}
+  .poi-tx{flex:1;min-width:0;line-height:1.18;}
+  .poi-tx .n{font-size:12px;font-weight:600;}
+  .poi-tx .s{font-size:10.5px;color:#9aa39d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .poi-val{font-size:16px;font-weight:800;text-align:right;letter-spacing:-.5px;white-space:nowrap;}
+  .hud-vacio{padding:18px 14px;font-size:12px;color:#9aa39d;text-align:center;line-height:1.5;}
+  #hud-pie{border-top:1px solid var(--hud-borde);padding:7px 10px;font-size:10.5px;color:#5a655f;display:flex;justify-content:space-between;align-items:center;}
+  #estado-con{font-weight:600;}#estado-con.on{color:#2e7d32;}#estado-con.off{color:#b04a3a;}
+
+  #perfil{position:absolute;left:0;right:250px;bottom:0;height:var(--perfil-h);z-index:1100;background:rgba(255,255,255,.96);border-top:1px solid var(--hud-borde);box-shadow:0 -2px 10px rgba(0,0,0,.12);display:flex;flex-direction:column;}
+  #perfil-cab{display:flex;align-items:center;gap:8px;padding:3px 10px;font-size:11px;color:#3a463f;font-weight:600;border-bottom:1px solid #eef1ef;}
+  #perfil-cab .stats{color:#5a655f;font-weight:500;flex:1;}
+  #perfil-cab>button{background:none;border:none;cursor:pointer;font-size:14px;color:#5a655f;}
+  #perfil-cab .pz{display:flex;gap:3px;}
+  #perfil-cab .pz button{width:23px;height:20px;border:1px solid var(--hud-borde);background:#f4f5f6;border-radius:5px;font-size:13px;line-height:1;color:#3a463f;cursor:pointer;padding:0;}
+  #perfil-cab .pz button:hover{background:#e8f0ea;}
+  #perfil-wrap{flex:1;position:relative;}
+  #perfil-cv{position:absolute;inset:0;width:100%;height:100%;}
+  #perfil-vacio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#9aa39d;text-align:center;padding:0 12px;}
+  #perfil-tip{position:absolute;pointer-events:none;background:#1f2a24;color:#fff;font-size:11px;padding:3px 7px;border-radius:5px;display:none;white-space:nowrap;transform:translate(-50%,-100%);z-index:5;}
+  /* etiqueta del punto fijado al pulsar en la gráfica */
+  .leaflet-tooltip.tt-perfil{background:#d32f2f;color:#fff;border:none;box-shadow:0 2px 8px rgba(0,0,0,.3);
+    font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap;}
+  .leaflet-tooltip.tt-perfil::before{border-top-color:#d32f2f;}
+  #perfil.colapsado{height:26px;}#perfil.colapsado #perfil-wrap{display:none;}
+  /* --- Rutómetro en la columna derecha --- */
+  #rutom-tit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px 4px;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#1f4a2b;}
+  #rutom-tit button{background:#fdecec;border:1px solid #e6b9b9;color:#b30016;border-radius:6px;font-size:10px;font-weight:700;padding:2px 6px;cursor:pointer;text-transform:none;letter-spacing:0;}
+  #rutom-tit button:hover{background:#f9d9d9;}
+  #rutom-lista{max-height:32vh;overflow:auto;}
+  /* Con itinerario cargado manda él: ocupa la columna entera desde «Hasta el
+     destino» hasta el pie, y se apartan el mini perfil y los elementos cercanos. */
+  #hud.con-rutom #rutom-lista{max-height:none;flex:1 1 auto;min-height:0;}
+  #hud.con-rutom #mini-wrap,
+  #hud.con-rutom #hud-lista-tit,
+  #hud.con-rutom #hud-lista{display:none;}
+  /* Mini perfil: ventana de elevación alrededor de donde estás ahora */
+  #mini-wrap{position:relative;margin:6px 8px 2px;border:1px solid var(--hud-borde);border-radius:7px;overflow:hidden;background:#fff;}
+  #mini-perfil{display:block;width:100%;height:62px;}
+  #mini-tag{position:absolute;right:5px;top:4px;background:rgba(255,255,255,.9);border:1px solid var(--hud-borde);border-radius:5px;font:700 9.5px Montserrat,system-ui;color:#1f2a24;padding:1px 5px;}
+  /* Filas al estilo VeloViewer: icono en caja, km del punto arriba, distancia grande */
+  .rutom-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid #e3e8e4;cursor:pointer;background:#fff;}
+  .rutom-row:hover{filter:brightness(.97);}
+  .rutom-row.prox1{background:#fbdcdc;}
+  .rutom-row.prox3{background:#fdead0;}
+  .rutom-row.pasado{opacity:.4;background:#f4f6f5;}
+  /* Casilla pinchada: su sitio en la traza está marcado en rojo sobre el mapa */
+  .rutom-row.sel{background:#fff0f0;box-shadow:inset 3px 0 0 #e30613;}
+  .rutom-row.sel.pasado{opacity:.7;}
+  .rutom-row.sel .rutom-ic{background:#f7cdcd;}
+  /* Siguiendo la ruta: el punto que tienes encima (a menos de 200 m) parpadea */
+  @keyframes rutom-aviso{0%,49%{background:#ffd83d;}50%,100%{background:#fff6cc;}}
+  .rutom-row.aviso200{animation:rutom-aviso .7s steps(1,end) infinite;}
+  .rutom-row.aviso200 .rutom-ic{background:rgba(255,255,255,.65);}
+  .rutom-row.aviso200 .rutom-desc,.rutom-row.aviso200 .rutom-km{color:#4a3500;}
+  .rutom-row.aviso200 .rutom-rest{color:#3d2c00;}
+  @media (prefers-reduced-motion:reduce){.rutom-row.aviso200{animation:none;background:#ffd83d;}}
+  /* Siguiendo la ruta: el punto que tienes encima (a menos de 200 m) parpadea */
+  @keyframes rutom-aviso{0%,49%{background:#ffd83d;}50%,100%{background:#fff6cc;}}
+  .rutom-row.aviso200{animation:rutom-aviso .7s steps(1,end) infinite;}
+  .rutom-row.aviso200 .rutom-ic{background:rgba(255,255,255,.65);}
+  .rutom-row.aviso200 .rutom-desc,.rutom-row.aviso200 .rutom-km{color:#4a3500;}
+  .rutom-row.aviso200 .rutom-rest{color:#3d2c00;}
+  @media (prefers-reduced-motion:reduce){.rutom-row.aviso200{animation:none;background:#ffd83d;}}
+  .rutom-ic{width:36px;height:36px;flex:none;display:flex;flex-wrap:wrap;gap:1px;align-items:center;justify-content:center;background:#eef2ef;border-radius:7px;overflow:hidden;}
+  .rutom-row.prox1 .rutom-ic{background:#f7c9c9;}
+  .rutom-row.prox3 .rutom-ic{background:#f7dcb4;}
+  .rutom-ic img{max-width:30px;max-height:26px;}
+  .rutom-sinicono{color:#9aa39d;font-size:16px;}
+  .rutom-tx{flex:1;min-width:0;}
+  .rutom-km{font-size:9.5px;font-weight:700;color:#5a655f;}
+  .rutom-desc{font-size:11px;color:#1a2420;line-height:1.2;font-weight:600;}
+  .rutom-rest{font-size:23px;font-weight:800;color:#1a1a1a;flex:none;line-height:1;letter-spacing:-.5px;}
+  .rutom-rest small{font-size:10px;font-weight:700;margin-left:1px;letter-spacing:0;}
+  .rutom-rest.apagado{color:#98a19c;}
+  /* --- Ventana de Street View, arriba a la derecha del mapa --- */
+  #sv-win{position:absolute;top:12px;right:262px;width:360px;z-index:1400;background:#fff;
+    border:1px solid var(--hud-borde);border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.35);overflow:hidden;}
+  #sv-cab{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#f4f6f5;border-bottom:1px solid var(--hud-borde);
+    font:700 11px Montserrat,system-ui;color:#1f2a24;}
+  #sv-tit{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #sv-cab button{background:none;border:none;cursor:pointer;font-size:14px;color:#3a463f;padding:0 3px;line-height:1;}
+  #sv-frame{display:block;width:100%;height:230px;border:0;background:#e9ecea;}
+  /* Mapa de Google debajo del panorama, del mismo tamaño, para situarse */
+  #sv-mapa{display:none;width:100%;height:230px;border:0;border-top:1px solid var(--hud-borde);background:#e9ecea;}
+  #sv-cab button.activo{color:#2f6dd0;}
+  /* Barra para recorrer la ruta sin salir del panorama */
+  #sv-nav{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#f4f6f5;border-top:1px solid var(--hud-borde);}
+  #sv-nav button{flex:none;width:30px;height:26px;border:1px solid var(--hud-borde);background:#fff;border-radius:6px;
+    font:700 13px Montserrat,system-ui;color:#1f2a24;cursor:pointer;padding:0;line-height:1;}
+  #sv-nav button:hover{background:#e8f0ea;}
+  #sv-nav button:disabled{opacity:.4;cursor:default;background:#fff;}
+  #sv-paso{flex:1;min-width:0;}
+  #sv-pk{flex:none;font:700 10px Montserrat,system-ui;color:#5a655f;white-space:nowrap;}
+  @media(min-width:601px) and (max-width:1000px){#sv-win{right:234px;width:300px;}}
+  @media(max-width:600px){
+    #sv-win{top:64px;left:8px;right:66px;width:auto;}
+    #sv-frame,#sv-mapa{height:32vh;}
+  }
+  /* --- Vista 3D de la ruta --- */
+  #v3d{position:fixed;inset:0;z-index:3000;background:#f2f4f3;display:none;}
+  #v3d.on{display:block;}
+  #v3d-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
+  #v3d-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--hud-borde);font-size:13px;font-weight:700;color:#1f2a24;}
+  #v3d-top .sub{font-weight:500;color:#5a655f;flex:1;font-size:11.5px;}
+  #v3d-cerrar{background:none;border:none;font-size:20px;line-height:1;color:#3a463f;cursor:pointer;padding:0 4px;}
+  #v3d-bot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 12px;background:rgba(255,255,255,.94);border-top:1px solid var(--hud-borde);font-size:11.5px;color:#3a463f;}
+  #v3d-bot label{display:flex;align-items:center;gap:6px;}
+  #v3d-bot input[type=range]{width:120px;}
+  #v3d-ley{position:absolute;right:10px;top:52px;background:rgba(255,255,255,.92);border:1px solid var(--hud-borde);border-radius:7px;padding:6px 7px;}
+  #v3d-ley canvas{display:block;}
+
+  #ctrl-nav{position:absolute;right:262px;bottom:calc(var(--perfil-h) + 14px);z-index:1100;display:flex;flex-direction:column;gap:10px;align-items:flex-end;
+    max-height:calc(100vh - var(--perfil-h) - 40px);overflow-y:auto;overscroll-behavior:contain;padding:4px 6px;}
+  /* barras de scroll ocultas: la columna se desplaza con el dedo o la rueda */
+  #ctrl-nav::-webkit-scrollbar,#ctrl-tl::-webkit-scrollbar{width:0;height:0;}
+  #ctrl-nav,#ctrl-tl{scrollbar-width:none;}
+  .btn-redondo{width:48px;height:48px;border-radius:4px;flex:none;border:none;cursor:pointer;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--azul);}
+  .btn-redondo.activo{background:var(--azul);color:#fff;}
+  .btn-redondo.peligro.activo{background:#c0392b;}
+  /* iconos dibujados (SVG): se escalan con la letra del botón y heredan su color */
+  .btn-redondo svg{width:1.2em;height:1.2em;display:block;}
+  #escala-box{background:#fff;border:1px solid var(--hud-borde);border-radius:6px;padding:5px 12px;font-size:15px;font-weight:700;color:#333;box-shadow:0 2px 8px rgba(0,0,0,.25);min-width:70px;text-align:center;}
+  .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:66px;}
+  #ctrl-tl{position:absolute;left:10px;top:140px;z-index:1100;display:flex;flex-direction:column;gap:10px;
+    max-height:calc(100vh - var(--perfil-h) - 170px);overflow-y:auto;overscroll-behavior:contain;padding:4px 6px;}
+
+  #aviso{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--hud-borde);border-left:4px solid var(--verde);border-radius:8px;padding:10px 16px;font-size:13px;z-index:1500;box-shadow:0 4px 14px rgba(0,0,0,.14);display:none;max-width:62%;text-align:center;}
+  /* Al cargar una etapa se ofrece cargar también su rutómetro, que es lo que
+     se suele hacer a continuación. Se coloca bajo el aviso para no taparlo. */
+  #rutask{position:absolute;top:62px;left:50%;transform:translateX(-50%);background:#fff;
+    border:1px solid var(--hud-borde);border-left:4px solid var(--verde);border-radius:10px;
+    padding:11px 14px;z-index:1500;box-shadow:0 6px 20px rgba(0,0,0,.18);display:none;
+    max-width:86%;width:340px;}
+  #rutask .rq-tx{font-size:13px;line-height:1.35;margin-bottom:10px;}
+  #rutask .rq-tx b{display:block;font-size:12px;color:#6a756f;font-weight:600;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #rutask .rq-bt{display:flex;gap:8px;}
+  #rutask .rq-bt .btn{width:auto;flex:1;padding:8px 10px;font-size:12px;}
+  /* --- Chapa del rutómetro sobre el mapa ---
+     Los iconos van en fila, apoyados en la misma línea, con el punto kilométrico
+     debajo. Las señales de tráfico van intermitentes y bastante más grandes que
+     las flechas de maniobra, para que canten. La altura de la chapa la fija el
+     icono más alto (la pone rutomIcono), y el punto km cuelga justo debajo. */
+  .rut-chapa{position:relative;display:flex;justify-content:center;
+    align-items:flex-end;gap:2px;}
+  .rut-chapa .rut-ic{width:24px;height:24px;flex:0 0 auto;border-radius:6px;background:#fff;
+    border:1.5px solid #1f4a2b;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;
+    align-items:center;justify-content:center;overflow:hidden;}
+  /* Ojo: Leaflet impone max-width/max-height:none !important a las imágenes de
+     sus paneles, así que el símbolo se ajusta con width/height + object-fit, que
+     sí respeta, y no con max-width. «contain» lo encaja entero sin deformarlo. */
+  .rut-chapa .rut-ic img{width:19px;height:19px;object-fit:contain;display:block;}
+  /* Las señales van en una ventana redonda. El símbolo se encaja en el cuadrado
+     inscrito en el círculo (lado = diámetro interior / √2 ≈ 33 px para 52 px de
+     ventana con 2,5 de borde), así entra entero sea cual sea su proporción:
+     triángulo, placa cuadrada o el recorte que traiga el PDF. */
+  .rut-chapa .rut-ic.rut-parp{width:52px;height:52px;border-radius:50%;border-width:2.5px;
+    box-shadow:0 2px 7px rgba(0,0,0,.45);}
+  .rut-chapa .rut-ic.rut-parp img{width:33px;height:33px;}
+  .rut-chapa b{position:absolute;left:50%;top:100%;margin-top:1px;transform:translateX(-50%);
+    background:#1f4a2b;color:#fff;font:700 9px Montserrat,system-ui;padding:1px 5px;
+    border-radius:4px;border:1.5px solid #fff;white-space:nowrap;}
+  @keyframes rut-parpadeo{0%,49%{opacity:1}50%,100%{opacity:.12}}
+  .rut-chapa .rut-parp{animation:rut-parpadeo .9s steps(1,end) infinite;}
+  @media (prefers-reduced-motion:reduce){.rut-chapa .rut-parp{animation:none;}}
+  /* --- Punto rojo de foco sobre la traza ---
+     Al pinchar una casilla del itinerario se marca su sitio exacto en la traza.
+     El punto cae justo sobre la chapa del km de esa misma fila, así que el aro
+     (u) va fijo y más ancho que la chapa: marca el sitio también en el apagado
+     del parpadeo. Dentro, el punto rojo intermitente (i) y la onda que sale de
+     él (b), que es lo que canta de lejos. */
+  .rutom-foco{position:relative;width:60px;height:60px;}
+  .rutom-foco i,.rutom-foco b,.rutom-foco u{position:absolute;left:50%;top:50%;
+    display:block;border-radius:50%;}
+  .rutom-foco u{width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid #e30613;
+    box-shadow:0 0 0 2px rgba(255,255,255,.95),inset 0 0 0 2px rgba(255,255,255,.95),
+      0 2px 8px rgba(0,0,0,.5);}
+  .rutom-foco b{width:56px;height:56px;margin:-28px 0 0 -28px;border:3px solid #e30613;
+    animation:rutom-foco-onda 1.2s ease-out infinite;}
+  .rutom-foco i{width:16px;height:16px;margin:-8px 0 0 -8px;background:#e30613;
+    border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.55);
+    animation:rutom-foco-parp .7s steps(1,end) infinite;}
+  @keyframes rutom-foco-parp{0%,49%{opacity:1;transform:scale(1)}50%,100%{opacity:.25;transform:scale(.5)}}
+  @keyframes rutom-foco-onda{0%{transform:scale(.45);opacity:.85}100%{transform:scale(1.7);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.rutom-foco i{animation:none}.rutom-foco b{animation:none;opacity:.5}}
+  /* --- Marcas de punto kilométrico sobre la traza ---
+     Chapa pequeña con el km recorrido (verde) y/o el que falta (rojo). */
+  .pk-chapa{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#fff;border:2px solid var(--verde);border-radius:7px;line-height:1.1;
+    font:800 10px Montserrat,system-ui;color:#1f4a2b;padding:1px 4px;
+    box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap;}
+  .pk-chapa .pk-desc{color:#b30016;}
+  .pk-chapa .pk-sep{width:100%;height:1px;background:#d9e2dc;margin:1px 0;}
+  #btn-rutom-fijar{background:#eaf3ec;border-color:#bcd6c3;color:#1f4a2b;}
+  #btn-rutom-fijar:hover{background:#dcebe0;}
+  #btn-rutom-fijar.on{background:var(--verde);border-color:var(--verde);color:#fff;}
+  .coche-glyph{transform-origin:50% 50%;transition:transform .15s linear;}
+  .coche-glyph svg{display:block;shape-rendering:geometricPrecision;}
+  .del-feat{background:#c0392b;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;margin-top:8px;}
+  .buscar{padding:4px 14px 12px;display:flex;flex-direction:column;gap:7px;}
+  .seg{display:flex;border:1px solid var(--hud-borde);border-radius:8px;overflow:hidden;}
+  .seg-b{flex:1;border:none;background:#f4f5f6;padding:7px;font-size:12px;font-weight:600;cursor:pointer;color:#5a655f;}
+  .seg-b.activo{background:var(--negro);color:#fff;}
+  .form-coord{display:flex;flex-direction:column;gap:6px;}
+  .form-coord input,.form-coord select{border:1px solid var(--hud-borde);border-radius:7px;padding:8px;font-size:13px;font-family:inherit;width:100%;}
+  .fila2{display:flex;gap:6px;}.fila2 input{flex:1;min-width:0;}.fila2 select{flex:1;min-width:0;}
+  .seg .geo-fmt{flex:1;border:none;background:#f4f5f6;padding:6px;font-size:11px;font-weight:600;cursor:pointer;color:#5a655f;}
+  .seg .geo-fmt.activo{background:var(--negro);color:#fff;}
+  .dms-row{display:flex;align-items:center;gap:4px;}
+  .dms-row span{width:26px;font-size:11px;color:#5a655f;font-weight:600;flex:none;}
+  .dms-row input{flex:1;min-width:0;padding:7px 3px;text-align:center;}
+  .dms-row select{width:46px;flex:none;}
+  /* Buscar término municipal */
+  #muni-out{font-size:11.5px;color:#6a756f;font-weight:600;min-height:14px;}
+  #itin-info{font-size:11.5px;color:#6a756f;font-weight:600;line-height:1.35;}
+  #muni-res{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto;}
+  .muni-b{text-align:left;line-height:1.3;background:#f4f5f6;border:1px solid var(--hud-borde);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;cursor:pointer;color:#22302a;}
+  .muni-b:hover{background:#e9ebe8;}
+  .muni-b .muni-tipo{font-weight:600;font-size:11px;color:#6a756f;}
+  .muni-b .muni-resto{font-weight:500;font-size:11.5px;color:#6a756f;}
+  .muni-etiq{background:#fff;border:2px solid #1b5fbf;color:#12305e;border-radius:8px;padding:2px 7px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18);}
+  #hud-capas{border-bottom:1px solid var(--hud-borde);}
+  #hud-capas:empty{border-bottom:none;}
+  .capa-row{border-bottom:1px solid #eef1ef;padding:6px 14px;}
+  .capa-row:last-child{border-bottom:none;}
+  .cr-top{display:flex;align-items:center;gap:8px;}
+  .cr-top input{width:16px;height:16px;flex:none;}
+  .cr-sw{width:13px;height:13px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.2);}
+  .cr-name{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+  .cr-acts{display:flex;gap:4px;margin-top:5px;}
+  .cr-acts button{flex:1;border:1px solid var(--hud-borde);background:#f7f8f7;border-radius:6px;padding:5px 0;font-size:14px;cursor:pointer;}
+  .cr-acts button:hover{background:var(--verde-cla);}
+  /* Botón de seguir la ruta: en marcha canta en verde */
+  #btn-start.activo{background:#1b7a3d;color:#fff;border-color:#1b7a3d;}
+  #btn-start.buscando{background:#fff3cd;border-color:#e0c168;}
+  #btn-gps.activo{background:#1b5fbf;color:#fff;border-color:#1b5fbf;}
+  #mapa.add{cursor:copy;}
+  #btn-punto.activo{background:var(--verde);color:#fff;}
+  /* Planificar ruta: misma ventanita que la de añadir punto */
+  #btn-planif.activo{background:var(--verde);color:#fff;}
+  #plan-bar{position:absolute;left:50%;bottom:calc(var(--perfil-h) + 16px);transform:translateX(-50%);background:#fff;border:1px solid var(--hud-borde);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.28);padding:0 0 8px;z-index:1350;width:340px;max-width:calc(100vw - 16px);}
+  #plan-bar.moviendo{opacity:.9;}
+  #plan-bar .pb-row{padding:0 10px;margin-top:7px;flex-wrap:nowrap;}
+  #plan-bar .pb-row button{flex:1;border:1px solid var(--hud-borde);background:#f7f8f7;border-radius:7px;padding:0 6px;min-height:34px;font-size:12px;font-weight:600;color:var(--txt);cursor:pointer;white-space:nowrap;}
+  #plan-bar .pb-row button:disabled{opacity:.45;cursor:default;}
+  #plan-borrar{flex:none!important;width:40px;}
+  .plan-modos button.sel{background:var(--verde-cla)!important;border-color:var(--verde)!important;color:var(--verde-osc)!important;}
+  #plan-bar #plan-ok{background:var(--verde);border-color:var(--verde);color:#fff;}
+  .plan-info{padding:8px 12px 0;font-size:12.5px;font-weight:700;text-align:center;color:var(--negro);}
+  .plan-wp{width:24px;height:24px;border-radius:50%;background:#1a1a1a;color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font:700 11px Montserrat,system-ui;box-sizing:border-box;cursor:move;}
+  .plan-wp.ini{background:#2e7d32;}.plan-wp.fin{background:#e2001a;}
+  @media(max-width:600px){
+    #plan-bar{top:calc(var(--safe-t,0px) + 58px);bottom:auto;width:min(320px,calc(100vw - 16px));}
+    #plan-bar .pb-hint{display:none;}
+  }
+  /* cabecera movible (en esta versión la de añadir punto no la tiene) */
+  #plan-bar .pb-cab{display:flex;align-items:center;gap:6px;padding:7px 8px 6px;border-bottom:1px solid var(--hud-borde);}
+  #plan-bar .pb-arr{flex:1;display:flex;align-items:center;gap:7px;min-width:0;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;padding:3px 2px;border-radius:7px;}
+  #plan-bar .pb-asa{color:#b6c0ba;font-size:17px;line-height:1;}
+  #plan-bar .pb-tit{font:700 12px Montserrat,system-ui;color:var(--negro);white-space:nowrap;}
+  #plan-bar .pb-hint{font-size:11px;color:#6a756f;text-align:center;margin-top:6px;padding:0 10px;}
+  #plan-x{width:32px;height:32px;flex:none;border:1px solid var(--hud-borde);background:#f7f8f7;border-radius:8px;font-size:15px;line-height:1;color:#3a463f;cursor:pointer;padding:0;}
+  @media (min-width:700px){#plan-bar .pb-row button{min-height:40px;font-size:13px;}#plan-x{width:38px;height:38px;}}
+  #punto-bar{position:absolute;left:50%;bottom:calc(var(--perfil-h) + 16px);transform:translateX(-50%);background:#fff;border:1px solid var(--hud-borde);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.28);padding:8px 10px;z-index:1350;max-width:92%;}
+  .pb-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;}
+  #pb-iconos{margin-bottom:6px;max-height:154px;overflow-y:auto;max-width:340px;}
+  #pb-iconos button{font-size:18px;width:34px;height:34px;border:1px solid var(--hud-borde);background:#f7f8f7;border-radius:9px;cursor:pointer;line-height:1;padding:0;}
+  #pb-iconos button.sel{background:var(--verde-cla);border-color:var(--verde);}
+  #punto-bar select{border:1px solid var(--hud-borde);border-radius:7px;padding:6px;font-size:12px;max-width:190px;}
+  #pb-cerrar{border:none;background:var(--verde);color:#fff;border-radius:7px;padding:7px 12px;font-size:12px;cursor:pointer;font-weight:600;}
+  #pb-pk{width:88px;border:1px solid var(--hud-borde);border-radius:7px;padding:6px;font-size:12px;font-family:inherit;}
+  #pb-pk-add{border:none;background:var(--negro);color:#fff;border-radius:7px;padding:7px 10px;font-size:12px;cursor:pointer;font-weight:600;}
+  #pb-pk-info{color:#b04a3a;}
+  .pb-hint{font-size:11px;color:#6a756f;text-align:center;margin-top:5px;}
+  /* --- Simulador del itinerario: barra tipo reproductor sobre el mapa --- */
+  #simbar{position:absolute;left:50%;bottom:calc(var(--perfil-h) + 16px);transform:translateX(-50%);
+    background:#fff;border:1px solid var(--hud-borde);border-radius:12px;width:min(470px,92%);
+    box-shadow:0 4px 16px rgba(0,0,0,.28);padding:9px 11px;z-index:1360;}
+  .sim-fila{display:flex;align-items:center;gap:8px;}
+  .sim-fila+.sim-fila{margin-top:7px;}
+  #sim-pos{flex:1;min-width:0;accent-color:var(--verde);}
+  #sim-play,#sim-cerrar,#sim-min{width:34px;height:34px;flex:none;border:1px solid var(--hud-borde);
+    background:#f7f8f7;border-radius:9px;font-size:14px;line-height:1;cursor:pointer;}
+  #sim-play:hover,#sim-cerrar:hover,#sim-min:hover{background:var(--verde-cla);}
+  /* Minimizado: se queda la tira de arriba —play, kilómetro y los dos botones—
+     y la simulación sigue corriendo por debajo. Se encoge al ancho del contenido
+     para tapar lo menos posible del mapa. */
+  #simbar.minimo{width:auto;padding:6px 8px;}
+  #simbar.minimo .sim-ops,#simbar.minimo #sim-pos{display:none;}
+  #simbar.minimo #sim-km{min-width:0;}
+  #sim-play.on{background:var(--verde);color:#fff;border-color:var(--verde);}
+  #sim-km{font:800 13px Montserrat,system-ui;color:var(--negro);flex:none;min-width:78px;text-align:right;}
+  .sim-ops{font-size:11px;color:#6a756f;font-weight:600;flex-wrap:wrap;}
+  .sim-v,.sim-z{border:1px solid var(--hud-borde);background:#f7f8f7;border-radius:7px;padding:4px 8px;
+    font:700 11px Montserrat,system-ui;cursor:pointer;color:var(--negro);}
+  .sim-v.on,.sim-z.on{background:var(--verde);color:#fff;border-color:var(--verde);}
+  .sim-z.on[data-z="0"]{background:#6a756f;border-color:#6a756f;}
+  #sim-info{margin-left:auto;font-weight:700;color:#1f4a2b;}
+  #sim-asa{flex:none;cursor:move;user-select:none;-webkit-user-select:none;touch-action:none;
+    color:#b6c0ba;font-size:17px;line-height:1;padding:6px 2px;}
+  #simbar.moviendo{opacity:.9;}
+  .resumen-btns{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;justify-content:center;}
+  .resumen-btns .btn{width:auto;padding:9px 14px;}
+
+  /* --- Revisión del rutómetro leído de un PDF ---
+     Ningún PDF se parece al anterior, así que lo detectado se enseña antes de
+     llevarlo al itinerario: se puede cambiar la columna del punto km, corregir
+     textos y quitar las filas que sean cabeceras o pies de página. */
+  #rutpdf{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1650;padding:10px;}
+  .rutpdf-card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.3);width:580px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;}
+  .rutpdf-card h3{margin:0 0 4px;font-size:16px;}
+  .rutpdf-sub{font-size:12px;color:#5a655f;}
+  .rutpdf-ops{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 8px;font-size:12px;font-weight:600;}
+  .rutpdf-ops label{display:flex;align-items:center;gap:5px;}
+  .rutpdf-ops select,.rutpdf-ops input[type=number]{font-family:inherit;font-size:12px;border:1px solid var(--hud-borde);border-radius:7px;padding:5px;background:#fff;}
+  .rutpdf-ops input[type=number]{width:70px;}
+  #rutpdf-tabla{flex:1;overflow:auto;border:1px solid var(--hud-borde);border-radius:10px;min-height:120px;-webkit-overflow-scrolling:touch;}
+  .rp-row{display:grid;grid-template-columns:24px 74px 48px 1fr;gap:6px;align-items:center;padding:4px 6px;border-bottom:1px solid #f1f2ef;}
+  .rp-row:last-child{border-bottom:none;}
+  .rp-row>*{min-width:0;}     /* sin esto el campo de texto ensancha la fila */
+  .rp-row input[type=text],.rp-row input[type=number]{width:100%;font-family:inherit;font-size:12px;border:1px solid transparent;border-radius:6px;padding:5px;background:#f6f7f5;color:var(--txt);}
+  .rp-row input[type=text]:focus,.rp-row input[type=number]:focus{border-color:var(--verde);background:#fff;outline:none;}
+  .rp-row.off{opacity:.38;}
+  .rp-head{position:sticky;top:0;background:#fff;z-index:1;padding:6px;font-size:11px;color:#6a756f;text-transform:uppercase;letter-spacing:.04em;
+    border-bottom:1px solid var(--hud-borde);display:grid;grid-template-columns:24px 74px 48px 1fr;gap:6px;}
+  .rp-simb{width:20px;height:20px;flex:0 0 auto;object-fit:contain;}
+  .rp-ics{display:flex;gap:1px;align-items:center;overflow:hidden;}
+  .rp-ics .rp-simb:not(:first-child){width:14px;height:14px;}
+  /* en el móvil no cabe la descripción al lado del punto km: pasa a su propia línea */
+  @media (max-width:560px){
+    .rp-row{grid-template-columns:24px 74px 1fr;row-gap:4px;padding:6px;}
+    .rp-row input[type=text]{grid-column:1/-1;}
+  }
+  .rutpdf-card .resumen-btns{margin-top:12px;}
+
+  /* --- Calibrar el desfase rutómetro ↔ traza ---
+     El mismo ajuste que el «Desfase» de la importación del PDF, pero a mano y
+     con el rutómetro ya cargado: el mapa se repinta a cada toque. */
+  /* Sin fondo oscuro y sin anclar: calibrar es mirar el mapa, así que la ventana
+     flota encima y se aparta arrastrándola por su cabecera (left/top los pone el
+     JS). El mapa sigue vivo debajo mientras se ajusta. */
+  #rutcal{position:absolute;z-index:1660;display:block;}
+  #rutcal.moviendo{opacity:.9;}
+  .rutcal-card{width:340px;max-width:calc(100vw - 16px);box-shadow:0 8px 30px rgba(0,0,0,.38);}
+  .rutcal-card h3{cursor:move;user-select:none;-webkit-user-select:none;touch-action:none;
+    display:flex;align-items:center;gap:8px;margin:-4px -4px 4px;padding:4px;border-radius:8px;}
+  .rutcal-card h3:active{background:#f2f4f1;}
+  .rutcal-card h3::after{content:'⠿';margin-left:auto;color:#b6c0ba;font-size:17px;line-height:1;}
+  .rutcal-mando{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 10px;}
+  .rutcal-mando button{width:44px;height:44px;flex:none;border-radius:11px;border:1px solid var(--hud-borde);
+    background:#f4f5f6;font:700 24px/1 Montserrat,system-ui;cursor:pointer;color:var(--negro);}
+  .rutcal-mando button:hover{background:var(--verde-cla);border-color:var(--verde);}
+  .rutcal-mando input{width:110px;text-align:center;font:800 21px Montserrat,system-ui;color:var(--negro);
+    border:1px solid var(--hud-borde);border-radius:10px;padding:8px 4px;}
+  .rutcal-mando span{font-size:13px;font-weight:700;color:#5a655f;}
+  .rutcal-rapidos{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;}
+  .rutcal-rapidos .btn{width:auto;padding:7px 11px;font-size:12px;}
+  .rutcal-nota{font-size:11.5px;color:#6a756f;text-align:center;margin-top:9px;line-height:1.35;}
+  #rutcal-aviso{font-weight:700;}
+  #rutcal-aviso.mal{color:#b30016;}
+  /* el botón de calibrar canta cuando hay un desfase puesto */
+  #btn-rutom-cal.on{background:#e7f2ea;border-color:#9cc7ab;color:#1f4a2b;}
+
+  /* --- Ocultar el panel derecho (HUD) ---
+     Se aparta deslizándose fuera de la pantalla y deja una pestaña para traerlo de
+     vuelta. Lo que estaba anclado a su borde (perfil, columna de botones, ventana de
+     Street View) gana ese ancho: el mapa pasa a ocupar todo. Las reglas llevan
+     #app.hud-oculto por delante para pesar más que las de cada media query. */
+  #hud{transition:transform .25s;}
+  #hud-ocultar{position:absolute;top:50%;right:4px;transform:translateY(-50%);z-index:2;
+    width:26px;height:26px;padding:0;background:#fff;border:1px solid var(--hud-borde);
+    border-radius:7px;font:700 15px Montserrat,system-ui;line-height:1;color:#3a463f;cursor:pointer;}
+  #hud-ocultar:hover{background:var(--verde-cla);}
+  #hud-mostrar{display:none;position:absolute;top:50%;right:0;transform:translateY(-50%);z-index:1250;
+    width:26px;padding:14px 0;background:#fff;border:1px solid var(--hud-borde);border-right:none;
+    border-radius:10px 0 0 10px;box-shadow:-2px 0 10px rgba(0,0,0,.14);
+    font:700 15px Montserrat,system-ui;line-height:1;color:#3a463f;cursor:pointer;}
+  #hud-mostrar:hover{background:var(--verde-cla);}
+  #hud-mostrar span{display:inline-block;}
+  #app.hud-oculto #hud{transform:translateX(100%);}
+  #app.hud-oculto #hud-mostrar{display:block;}
+  #app.hud-oculto #perfil{right:0;}
+  #app.hud-oculto #ctrl-nav{right:46px;}
+  #app.hud-oculto #sv-win{right:46px;}
+  /* Pantallas medianas (tablet) en horizontal */
+  @media(min-width:601px) and (max-width:1000px){#hud{width:222px;}#perfil{right:222px;}#ctrl-nav{right:234px;}.hud-val{font-size:19px;}}
+  /* Dedo / pantalla táctil: objetivos más grandes (tablet y móvil) */
+  @media(pointer:coarse){
+    .btn{min-height:46px;font-size:14px;}
+    .base-opt{padding:11px 16px;}
+    .seg-b,.seg .geo-fmt{padding:10px;}
+    .form-coord input,.form-coord select,.dms-row input,.dms-row select{min-height:42px;font-size:14px;}
+    .cr-acts button{padding:9px 0;}
+    .capa-acciones button{padding:11px 4px;}
+  }
+  /* Móvil en vertical: HUD como hoja inferior desplegable */
+  @media(max-width:600px){
+    #hud{top:auto;left:0;right:0;bottom:0;width:auto;height:auto;max-height:52vh;border-left:none;border-top:3px solid var(--negro);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.25);}
+    #hud .marca{cursor:pointer;justify-content:center;position:relative;padding-top:14px;}
+    #hud .marca::before{content:'';position:absolute;top:6px;left:50%;transform:translateX(-50%);width:42px;height:4px;border-radius:2px;background:#cfd3cf;}
+    #hud.plegado{max-height:122px;}
+    #hud.plegado #fila-destino,#hud.plegado #hud-lista-tit,#hud.plegado #hud-lista,#hud.plegado #hud-pie{display:none;}
+    /* Aquí el HUD es hoja inferior: se oculta hacia abajo y la pestaña queda abajo */
+    #app.hud-oculto #hud{transform:translateY(100%);}
+    #app.hud-oculto #perfil{bottom:34px;}   /* justo encima de la pestaña */
+    #app.hud-oculto #ctrl-nav{right:8px;max-height:calc(100vh - 46vh - 76px);}
+    #app.hud-oculto #sv-win{right:66px;}
+    #hud-mostrar{top:auto;bottom:0;right:8px;transform:none;width:auto;padding:7px 15px;
+      border:1px solid var(--hud-borde);border-bottom:none;border-radius:10px 10px 0 0;
+      box-shadow:0 -2px 10px rgba(0,0,0,.14);margin-bottom:env(safe-area-inset-bottom);}
+    #hud-mostrar span{transform:rotate(90deg);}
+    #perfil{display:flex;left:0;right:0;bottom:122px;height:46vh;max-height:300px;z-index:1150;border-radius:14px 14px 0 0;border-top:1px solid var(--hud-borde);box-shadow:0 -3px 12px rgba(0,0,0,.16);}
+    #perfil.colapsado{height:32px;}
+    #perfil-cab{cursor:pointer;padding:7px 12px;}
+    #perfil-cab::before{content:'';position:absolute;top:5px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:2px;background:#cfd3cf;}
+    #perfil-cab{position:relative;padding-top:12px;}
+    #hud{z-index:1200;padding-bottom:env(safe-area-inset-bottom);}
+    /* en móvil el perfil tapa la parte baja: las columnas se desplazan con scroll
+       para que ningún botón quede inaccesible, por pequeña que sea la pantalla */
+    #ctrl-nav{right:8px;left:auto;top:64px;bottom:auto;gap:9px;
+      max-height:calc(100vh - 122px - 46vh - 76px);}
+    #ctrl-tl{top:128px;left:8px;gap:9px;
+      max-height:calc(100vh - 122px - 46vh - 140px);}
+    .btn-redondo{width:46px;height:46px;font-size:20px;}
+    #escala-box{font-size:13px;padding:4px 9px;min-width:60px;}
+    #punto-bar{left:8px;right:8px;bottom:auto;top:62px;transform:none;max-width:none;}
+    .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:60px;}
+  }
+  /* Pantallas bajas: el perfil no puede comerse el mapa ni dejar las columnas de
+     botones sin espacio. Va después del bloque móvil para poder recortarlo. */
+  @media(max-width:600px) and (max-height:700px){
+    #perfil{height:32vh;max-height:190px;bottom:112px;}
+    #ctrl-nav{top:56px;}
+    #ctrl-tl{top:112px;}
+  }
